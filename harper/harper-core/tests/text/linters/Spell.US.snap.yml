@@ -1,0 +1,159 @@
+Lint:    Spelling (32 priority)
+Message: |
+       9 | - Afterwards.
+         |   ^~~~~~~~~~ Did you mean to spell `Afterwards` this way?
+Suggest:
+  - Replace with: “Afterwords”
+  - Replace with: “Afterward”
+  - Replace with: “Afterword's”
+
+
+
+Lint:    Spelling (63 priority)
+Message: |
+      10 | - Centre.
+         |   ^~~~~~ Did you mean to spell `Centre` this way?
+Suggest:
+  - Replace with: “Center”
+  - Replace with: “Cent's”
+  - Replace with: “Censure”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      11 | - Labelled.
+         |   ^~~~~~~~ Did you mean to spell `Labelled` this way?
+Suggest:
+  - Replace with: “Labeled”
+  - Replace with: “Labeler”
+  - Replace with: “Labelless”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      12 | - Flavour.
+         |   ^~~~~~~ Did you mean to spell `Flavour` this way?
+Suggest:
+  - Replace with: “Flavor”
+  - Replace with: “Favor”
+  - Replace with: “Flour”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      13 | - Favoured.
+         |   ^~~~~~~~ Did you mean to spell `Favoured` this way?
+Suggest:
+  - Replace with: “Favored”
+  - Replace with: “Flavored”
+  - Replace with: “Floured”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      14 | - Honour.
+         |   ^~~~~~ Did you mean to spell `Honour` this way?
+Suggest:
+  - Replace with: “Honor”
+  - Replace with: “Hour”
+  - Replace with: “Honer”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      15 | - Grey.
+         |   ^~~~ Did you mean to spell `Grey` this way?
+Suggest:
+  - Replace with: “Gray”
+  - Replace with: “Grew”
+  - Replace with: “Gorey”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      16 | - Quarrelled.
+         |   ^~~~~~~~~~ Did you mean to spell `Quarrelled` this way?
+Suggest:
+  - Replace with: “Quarreled”
+  - Replace with: “Quarreler”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      17 | - Quarrelling.
+         |   ^~~~~~~~~~~ Did you mean `Quarreling`?
+Suggest:
+  - Replace with: “Quarreling”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      18 | - Recognised.
+         |   ^~~~~~~~~~ Did you mean to spell `Recognised` this way?
+Suggest:
+  - Replace with: “Recognized”
+  - Replace with: “Recognize”
+  - Replace with: “Recognizer”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      19 | - Neighbour.
+         |   ^~~~~~~~~ Did you mean to spell `Neighbour` this way?
+Suggest:
+  - Replace with: “Neighbor”
+  - Replace with: “Neighbors”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      20 | - Neighbouring.
+         |   ^~~~~~~~~~~~ Did you mean `Neighboring`?
+Suggest:
+  - Replace with: “Neighboring”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      21 | - Clamour.
+         |   ^~~~~~~ Did you mean to spell `Clamour` this way?
+Suggest:
+  - Replace with: “Clamor”
+  - Replace with: “Glamour”
+  - Replace with: “Cavour”
+
+
+
+Lint:    Spelling (63 priority)
+Message: |
+      22 | - Theatre.
+         |   ^~~~~~~ Did you mean to spell `Theatre` this way?
+Suggest:
+  - Replace with: “Theater”
+  - Replace with: “They're”
+  - Replace with: “There”
+
+
+
+Lint:    Spelling (32 priority)
+Message: |
+      23 | - Analyse.
+         |   ^~~~~~~ Did you mean to spell `Analyse` this way?
+Suggest:
+  - Replace with: “Analyze”
+  - Replace with: “Analyst”
+  - Replace with: “Analyte”
+
+
+

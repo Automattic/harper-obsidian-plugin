@@ -1,0 +1,12 @@
+{
+  "name": "harper-obsidian-plugin",
+  "private": true,
+  "main": "harper/packages/obsidian-plugin/main.js",
+  "dependencies": {
+    "obsidian-plugin": "link:./harper/packages/obsidian-plugin"
+  },
+  "scripts": {
+    "pull-source": "just pull-source",
+    "build": "just build"
+  }
+}

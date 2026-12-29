@@ -1,0 +1,260 @@
+import type { Dialect, LintConfig, LintOptions, StructuredLintConfig } from 'harper.js';
+import type { UnpackedLintGroups } from 'lint-framework';
+import { LRUCache } from 'lru-cache';
+import type {
+	ActivationKey,
+	DomainStatus,
+	Hotkey,
+	SetDomainStatusResponse,
+	WeirpackMeta,
+} from './protocol';
+
+export default class ProtocolClient {
+	private static readonly lintCache = new LRUCache<string, Promise<UnpackedLintGroups>>({
+		max: 5000,
+		ttl: 60_000,
+		ttlAutopurge: true,
+	});
+
+	private static cacheKey(text: string, domain: string, options?: LintOptions): string {
+		return JSON.stringify([
+			domain,
+			text,
+			options?.language ?? 'markdown',
+			options?.forceAllHeadings ?? false,
+			options?.regex_mask ?? null,
+			options?.dedup ?? true,
+			options?.isolateEnglish ?? false,
+		]);
+	}
+
+	public static async lint(
+		text: string,
+		domain: string,
+		options?: LintOptions,
+	): Promise<UnpackedLintGroups> {
+		const key = this.cacheKey(text, domain, options);
+		let p = this.lintCache.get(key);
+		if (!p) {
+			p = chrome.runtime
+				.sendMessage({ kind: 'lint', text, domain, options })
+				.then((r) => r.lints as UnpackedLintGroups);
+			this.lintCache.set(key, p);
+		}
+		return p;
+	}
+
+	public static async getLintConfig(): Promise<LintConfig> {
+		return (await chrome.runtime.sendMessage({ kind: 'getConfig' })).config;
+	}
+
+	public static async getStructuredLintConfig(): Promise<StructuredLintConfig> {
+		return (await chrome.runtime.sendMessage({ kind: 'getStructuredConfig' })).config;
+	}
+
+	public static async setLintConfig(lintConfig: LintConfig): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'setConfig', config: lintConfig });
+	}
+
+	public static async setRuleEnabled(ruleId: string, enabled: boolean): Promise<void> {
+		const config = await this.getLintConfig();
+		const nextConfig: LintConfig = { ...config, [ruleId]: enabled };
+		await this.setLintConfig(nextConfig);
+	}
+
+	public static async getLintDescriptions(): Promise<Record<string, string>> {
+		return (await chrome.runtime.sendMessage({ kind: 'getLintDescriptions' })).descriptions;
+	}
+
+	public static async getDialect(): Promise<Dialect> {
+		return (await chrome.runtime.sendMessage({ kind: 'getDialect' })).dialect;
+	}
+
+	public static async setDialect(dialect: Dialect): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'setDialect', dialect });
+	}
+
+	public static async getIsolateEnglish(): Promise<boolean> {
+		return (await chrome.runtime.sendMessage({ kind: 'getIsolateEnglish' })).isolateEnglish;
+	}
+
+	public static async setIsolateEnglish(isolateEnglish: boolean): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'setIsolateEnglish', isolateEnglish });
+	}
+
+	/** Read whether pointer hover should open suggestion popups. */
+	public static async getOpenSuggestionsOnHover(): Promise<boolean> {
+		return (await chrome.runtime.sendMessage({ kind: 'getOpenSuggestionsOnHover' })).enabled;
+	}
+
+	/** Persist the optional hover behavior for all extension tabs. */
+	public static async setOpenSuggestionsOnHover(enabled: boolean): Promise<void> {
+		await chrome.runtime.sendMessage({ kind: 'setOpenSuggestionsOnHover', enabled });
+	}
+
+	public static async getDelay(): Promise<number> {
+		return (await chrome.runtime.sendMessage({ kind: 'getDelay' })).delay;
+	}
+
+	public static async setDelay(delay: number): Promise<void> {
+		await chrome.runtime.sendMessage({ kind: 'setDelay', delay });
+	}
+
+	public static async getDomainEnabled(domain: string): Promise<boolean> {
+		return (await chrome.runtime.sendMessage({ kind: 'getDomainStatus', domain })).enabled;
+	}
+
+	/** Set whether Harper is enabled for a given domain.
+	 *
+	 * @param overrideValue dictates whether this should override a previous setting.
+	 * */
+	public static async setDomainEnabled(
+		domain: string,
+		enabled: boolean,
+		overrideValue = true,
+	): Promise<void> {
+		const response = (await chrome.runtime.sendMessage({
+			kind: 'setDomainStatus',
+			enabled,
+			domain,
+			overrideValue,
+		})) as SetDomainStatusResponse;
+
+		if (response.changed) {
+			this.lintCache.clear();
+		}
+	}
+
+	public static async getConfiguredDomains(): Promise<DomainStatus[]> {
+		return (await chrome.runtime.sendMessage({ kind: 'getConfiguredDomains' })).domains;
+	}
+
+	public static async setDefaultDomainsEnabled(enabled: boolean): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'setDefaultDomainsStatus', enabled });
+	}
+
+	public static async resetDomain(domain: string): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'resetDomain', domain });
+	}
+
+	public static async getDefaultEnabled(): Promise<boolean> {
+		return (await chrome.runtime.sendMessage({ kind: 'getDefaultStatus' })).enabled;
+	}
+
+	public static async getEnabledDomains(): Promise<string[]> {
+		return (await chrome.runtime.sendMessage({ kind: 'getEnabledDomains' })).domains;
+	}
+
+	public static async setDefaultEnabled(enabled: boolean): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'setDefaultStatus', enabled });
+	}
+
+	public static async getActivationKey(): Promise<ActivationKey> {
+		return (await chrome.runtime.sendMessage({ kind: 'getActivationKey' })).key;
+	}
+
+	public static async getHotkey(): Promise<Hotkey> {
+		return (await chrome.runtime.sendMessage({ kind: 'getHotkey' })).hotkey;
+	}
+
+	public static async setHotkey(hotkey: Hotkey): Promise<void> {
+		const modifiers = hotkey.modifiers;
+		const hotkeyCopy = {
+			modifiers: [...modifiers], // Create a new array
+			key: hotkey.key,
+		};
+		await chrome.runtime.sendMessage({ kind: 'setHotkey', hotkey: hotkeyCopy });
+	}
+
+	public static async setActivationKey(key: ActivationKey): Promise<void> {
+		await chrome.runtime.sendMessage({ kind: 'setActivationKey', key });
+	}
+
+	public static async addToUserDictionary(words: string[]): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'addToUserDictionary', words });
+	}
+
+	public static async setUserDictionary(words: string[]): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'setUserDictionary', words });
+	}
+
+	public static async getUserDictionary(): Promise<string[]> {
+		return (await chrome.runtime.sendMessage({ kind: 'getUserDictionary' })).words;
+	}
+
+	public static async getInstalledOn(): Promise<string | null> {
+		return (await chrome.runtime.sendMessage({ kind: 'getInstalledOn' })).installedOn;
+	}
+
+	public static async getReviewed(): Promise<boolean> {
+		return (await chrome.runtime.sendMessage({ kind: 'getReviewed' })).reviewed;
+	}
+
+	public static async setReviewed(reviewed: boolean): Promise<void> {
+		await chrome.runtime.sendMessage({ kind: 'setReviewed', reviewed });
+	}
+
+	/** Clear and persist ignored suggestions for all websites. Open pages may need a reload. */
+	public static async clearIgnoredLints(): Promise<void> {
+		const response = await chrome.runtime.sendMessage({ kind: 'clearIgnoredLints' });
+		if (response?.kind !== 'clearIgnoredLints' || !response.success) {
+			throw new Error('Could not clear ignored suggestions. Please try again.');
+		}
+	}
+
+	public static async ignoreHash(hash: string): Promise<void> {
+		await chrome.runtime.sendMessage({ kind: 'ignoreLint', contextHash: hash });
+		this.lintCache.clear();
+	}
+
+	public static async openReportError(
+		example: string,
+		ruleId: string,
+		feedback: string,
+	): Promise<void> {
+		await chrome.runtime.sendMessage({
+			kind: 'openReportError',
+			example,
+			rule_id: ruleId,
+			feedback,
+		});
+	}
+
+	public static async openOptions(): Promise<void> {
+		// Use background to open options to support content scripts reliably
+		await chrome.runtime.sendMessage({ kind: 'openOptions' });
+	}
+
+	public static async postFormData(
+		url: string,
+		formData: Record<string, string>,
+	): Promise<boolean> {
+		return (await chrome.runtime.sendMessage({ kind: 'postFormData', url, formData })).success;
+	}
+
+	public static async getWeirpacks(): Promise<WeirpackMeta[]> {
+		return (await chrome.runtime.sendMessage({ kind: 'getWeirpacks' })).weirpacks;
+	}
+
+	public static async addWeirpack(filename: string, bytes: Uint8Array): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({
+			kind: 'addWeirpack',
+			filename,
+			bytes: Array.from(bytes),
+		});
+	}
+
+	public static async removeWeirpack(id: string): Promise<void> {
+		this.lintCache.clear();
+		await chrome.runtime.sendMessage({ kind: 'removeWeirpack', id });
+	}
+}

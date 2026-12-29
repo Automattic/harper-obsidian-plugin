@@ -26,8 +26,6 @@ jobs:
       run: sudo apt-get update && sudo apt-get install pandoc -y
     - name: Install `wasm-pack`
       run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-    - name: Checkout Harper
-      run: just pull-source
     - name: Build
       run: just build
     - name: Upload Artifact 

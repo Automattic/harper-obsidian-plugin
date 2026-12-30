@@ -51,9 +51,16 @@ jobs:
     - uses: actions/download-artifact@v4
       with:
         name: harper-obsidian-plugin.zip
-    - run: unzip harper-obsidian-plugin.zip
+    - name: Extract release files
+      id: files
+      run: |
+        unzip harper-obsidian-plugin.zip
+        files=main.js,manifest.json
+        if [ -f styles.css ]; then files+=,styles.css; fi
+        echo "assets=$files" >> "$GITHUB_OUTPUT"
     - uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
       with:
-        artifacts: main.js,manifest.json
+        artifacts: ${{ steps.files.outputs.assets }}
+        artifactErrorsFailBuild: true
         allowUpdates: true
         draft: true

@@ -62,4 +62,7 @@ build:
   cp manifest.json "$work/$plugin/"
   (cd "$work" && CI=true just build-obsidian)
   cp "$work/$plugin/main.js" .
+  if [[ -f "$work/$plugin/styles.css" ]]; then
+    (cd "$work/$plugin" && zip harper-obsidian-plugin.zip styles.css)
+  fi
   cp "$work/$plugin/harper-obsidian-plugin.zip" .

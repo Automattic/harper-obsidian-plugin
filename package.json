@@ -1,7 +1,8 @@
 {
   "name": "harper-obsidian-plugin",
   "private": true,
-  "main": "harper/packages/obsidian-plugin/main.js",
+  "main": "main.js",
+  "harperCommit": "73b3e753ac7ed448882c76867b977919943399f4",
   "dependencies": {
     "obsidian-plugin": "link:./harper/packages/obsidian-plugin"
   },

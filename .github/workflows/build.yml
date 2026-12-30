@@ -1,9 +1,13 @@
 name: Build
 
 on:
+  pull_request:
   push:
     tags:
       - "*"
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -14,6 +18,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
     - uses: actions/setup-node@v4
       with:
         node-version: 22
@@ -28,13 +34,26 @@ jobs:
       run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
     - name: Build
       run: just build
-    - name: Upload Artifact 
+    - name: Upload artifact
       uses: actions/upload-artifact@v4
-      with: 
+      with:
         name: harper-obsidian-plugin.zip
         path: harper-obsidian-plugin.zip
+        if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: harper-obsidian-plugin.zip
+    - run: unzip harper-obsidian-plugin.zip
     - uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
       with:
-        artifacts: harper/packages/obsidian-plugin/main.js,manifest.json
+        artifacts: main.js,manifest.json
         allowUpdates: true
         draft: true

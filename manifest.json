@@ -3,7 +3,7 @@
   "name": "Harper",
   "version": "3.5.0",
   "minAppVersion": "1.7.7",
-  "description": "The Grammar Checker for Developers",
+  "description": "The Grammar Checker for Developers.",
   "author": "Elijah Potter",
   "authorUrl": "https://elijahpotter.dev",
   "isDesktopOnly": false

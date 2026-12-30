@@ -1,9 +1,13 @@
 name: Build
 
 on:
+  pull_request:
   push:
     tags:
       - "*"
+
+permissions:
+  contents: read
 
 env:
   CARGO_TERM_COLOR: always
@@ -14,9 +18,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
     - uses: actions/setup-node@v4
       with:
-        node-version: 20
+        node-version: 22
     - name: Enable Corepack
       run: corepack enable
     - name: Install Rust Nightly
@@ -28,13 +34,33 @@ jobs:
       run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
     - name: Build
       run: just build
-    - name: Upload Artifact 
+    - name: Upload artifact
       uses: actions/upload-artifact@v4
-      with: 
+      with:
         name: harper-obsidian-plugin.zip
         path: harper-obsidian-plugin.zip
+        if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: harper-obsidian-plugin.zip
+    - name: Extract release files
+      id: files
+      run: |
+        unzip harper-obsidian-plugin.zip
+        files=main.js,manifest.json
+        if [ -f styles.css ]; then files+=,styles.css; fi
+        echo "assets=$files" >> "$GITHUB_OUTPUT"
     - uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
       with:
-        artifacts: harper/packages/obsidian-plugin/main.js,manifest.json
+        artifacts: ${{ steps.files.outputs.assets }}
+        artifactErrorsFailBuild: true
         allowUpdates: true
         draft: true
